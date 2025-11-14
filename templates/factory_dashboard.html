@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Fabrika Paneli - Smart Maintenance{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div>
+                <h2>🏭 Fabrika Paneli</h2>
+                <p class="factory-name">{{ factory.name }}</p>
+                <p class="factory-info">{{ factory.address }} | {{ factory.phone }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-icon">🔧</div>
+            <div class="stat-content">
+                <h3>{{ stats.total_machines }}</h3>
+                <p>Toplam Makine</p>
+            </div>
+        </div>
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <h3>{{ stats.active_machines }}</h3>
+                <p>Aktif Makine</p>
+            </div>
+        </div>
+        <div class="stat-card stat-card-orange">
+            <div class="stat-icon">📋</div>
+            <div class="stat-content">
+                <h3>{{ stats.total_records }}</h3>
+                <p>Toplam Kayıt</p>
+            </div>
+        </div>
+        <div class="stat-card stat-card-red">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-content">
+                <h3>{{ stats.pending_records }}</h3>
+                <p>Bekleyen</p>
+            </div>
+        </div>
+        <div class="stat-card stat-card-yellow">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-content">
+                <h3>{{ stats.in_progress_records }}</h3>
+                <p>Devam Ediyor</p>
+            </div>
+        </div>
+        <div class="stat-card stat-card-purple">
+            <div class="stat-icon">✔️</div>
+            <div class="stat-content">
+                <h3>{{ stats.completed_records }}</h3>
+                <p>Tamamlandı</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-actions">
+        <a href="{{ url_for('add_machine') }}" class="btn btn-primary">
+            <span>➕</span> Yeni Makine Ekle
+        </a>
+        <a href="{{ url_for('create_maintenance_record') }}" class="btn btn-secondary">
+            <span>📝</span> Bakım/Arıza Kaydı Oluştur
+        </a>
+        <a href="{{ url_for('maintenance_calendar') }}" class="btn btn-secondary">
+            <span>📅</span> Bakım Takvimi
+        </a>
+    </div>
+
+    <!-- Yaklaşan Bakımlar Uyarıları -->
+    {% if upcoming_maintenance %}
+    <div class="warning-section">
+        <h3>⚠️ Yaklaşan Bakımlar</h3>
+        <div class="upcoming-maintenance-list">
+            {% for item in upcoming_maintenance %}
+            <div class="upcoming-item priority-{{ item.priority }}">
+                <div class="upcoming-icon">
+                    {% if item.days_until < 0 %}
+                        🔴
+                    {% elif item.days_until <= 7 %}
+                        🟠
+                    {% else %}
+                        🟡
+                    {% endif %}
+                </div>
+                <div class="upcoming-content">
+                    <strong>{{ item.machine.name }}</strong>
+                    <span class="upcoming-date">
+                        {% if item.next_maintenance_date %}
+                            {{ item.next_maintenance_date | date_format }} 
+                            ({{ item.days_until }} gün kaldı)
+                        {% else %}
+                            Bakım tarihi belirlenmemiş
+                        {% endif %}
+                    </span>
+                </div>
+                <a href="{{ url_for('machine_detail', machine_id=item.machine.id) }}" class="btn btn-small">Detay</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Grafikler -->
+    <div class="charts-section">
+        <div class="chart-container">
+            <h3>📊 Makine Durumu Dağılımı</h3>
+            <canvas id="machineStatusChart" width="400" height="200"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>📈 Kayıt Durumu Dağılımı</h3>
+            <canvas id="recordStatusChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <div class="dashboard-sections">
+        <section class="section">
+            <div class="section-header">
+                <h3>🔧 Makineler</h3>
+                <form method="GET" class="search-form">
+                    <input type="text" name="search" placeholder="🔍 Makine ara..." value="{{ search_query }}" class="search-input">
+                    <button type="submit" class="btn btn-small">Ara</button>
+                    {% if search_query %}
+                        <a href="{{ url_for('factory_dashboard') }}" class="btn btn-small btn-secondary">Temizle</a>
+                    {% endif %}
+                </form>
+            </div>
+            {% if machines %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Makine Adı</th>
+                                <th>Türü</th>
+                                <th>Model No</th>
+                                <th>Seri No</th>
+                                <th>Durum</th>
+                                <th>Bakım Aralığı</th>
+                                <th>Son Bakım</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for machine in machines %}
+                            <tr>
+                                <td><a href="{{ url_for('machine_detail', machine_id=machine.id) }}" class="machine-link">{{ machine.name }}</a></td>
+                                <td>{{ machine.type }}</td>
+                                <td>{{ machine.model_number or '-' }}</td>
+                                <td>{{ machine.serial_number or '-' }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ machine.status }}">
+                                        {{ machine.status | status_tr }}
+                                    </span>
+                                </td>
+                                <td>{{ machine.maintenance_interval_days }} gün</td>
+                                <td>{{ machine.last_maintenance_date or 'Henüz bakım yapılmadı' }}</td>
+                                <td class="action-buttons">
+                                    <a href="{{ url_for('machine_qr_page', machine_id=machine.id) }}" class="btn-icon" title="QR Kod">📱</a>
+                                    <a href="{{ url_for('edit_machine', machine_id=machine.id) }}" class="btn-icon" title="Düzenle">✏️</a>
+                                    <form method="POST" action="{{ url_for('delete_machine', machine_id=machine.id) }}" style="display: inline;" onsubmit="return confirm('Bu makineyi silmek istediğinizden emin misiniz?')">
+                                        <button type="submit" class="btn-icon btn-danger" title="Sil" style="border: none; background: none; cursor: pointer;">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="no-data">Henüz makine eklenmemiş.</p>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h3>📋 Bakım ve Arıza Kayıtları</h3>
+                <div class="filter-buttons">
+                    <a href="{{ url_for('factory_dashboard') }}" class="filter-btn {% if not status_filter %}active{% endif %}">Tümü</a>
+                    <a href="{{ url_for('factory_dashboard', status='beklemede') }}" class="filter-btn {% if status_filter == 'beklemede' %}active{% endif %}">Beklemede</a>
+                    <a href="{{ url_for('factory_dashboard', status='devam_ediyor') }}" class="filter-btn {% if status_filter == 'devam_ediyor' %}active{% endif %}">Devam Ediyor</a>
+                    <a href="{{ url_for('factory_dashboard', status='tamamlandi') }}" class="filter-btn {% if status_filter == 'tamamlandi' %}active{% endif %}">Tamamlandı</a>
+                </div>
+            </div>
+            {% if records %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Makine</th>
+                                <th>Tür</th>
+                                <th>Açıklama</th>
+                                <th>Öncelik</th>
+                                <th>Durum</th>
+                                <th>Teknisyen</th>
+                                <th>Tarih</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>{{ record.machine_name }}</td>
+                                <td>
+                                    <span class="type-badge type-{{ record.type }}">
+                                        {{ record.type | type_tr }}
+                                    </span>
+                                </td>
+                                <td>{{ record.description or '-' }}</td>
+                                <td>
+                                    <span class="priority-badge priority-{{ record.priority }}">
+                                        {{ record.priority | priority_tr }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ record.status }}">
+                                        {{ record.status | status_tr }}
+                                    </span>
+                                </td>
+                                <td>{{ record.technician_name or 'Atanmadı' }}</td>
+                                <td>{{ record.reported_date }}</td>
+                                <td class="action-buttons">
+                                    <a href="{{ url_for('record_detail', record_id=record.id) }}" class="btn-icon" title="Detay">👁️</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="no-data">Henüz bakım/arıza kaydı oluşturulmamış.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Makine Durumu Grafiği
+    const machineCtx = document.getElementById('machineStatusChart');
+    if (machineCtx) {
+        new Chart(machineCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Aktif', 'Beklemede', 'Arızalı'],
+                datasets: [{
+                    data: [
+                        {{ chart_data.status_distribution.aktif }},
+                        {{ chart_data.status_distribution.beklemede }},
+                        {{ chart_data.status_distribution.arizali }}
+                    ],
+                    backgroundColor: [
+                        '#2ecc71',
+                        '#f39c12',
+                        '#e74c3c'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    // Kayıt Durumu Grafiği
+    const recordCtx = document.getElementById('recordStatusChart');
+    if (recordCtx) {
+        new Chart(recordCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Beklemede', 'Devam Ediyor', 'Tamamlandı'],
+                datasets: [{
+                    label: 'Kayıt Sayısı',
+                    data: [
+                        {{ chart_data.record_status.beklemede }},
+                        {{ chart_data.record_status.devam_ediyor }},
+                        {{ chart_data.record_status.tamamlandi }}
+                    ],
+                    backgroundColor: [
+                        '#f39c12',
+                        '#3498db',
+                        '#2ecc71'
+                    ],
+                    borderColor: [
+                        '#e67e22',
+                        '#2980b9',
+                        '#27ae60'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}
+

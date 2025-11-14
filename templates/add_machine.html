@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Makine Ekle - Smart Maintenance{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <h2>Yeni Makine Ekle</h2>
+    
+    <form method="POST" action="{{ url_for('add_machine') }}" class="form">
+        <div class="form-group">
+            <label for="name">Makine Adı *</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="type">Makine Türü *</label>
+            <select id="type" name="type" required>
+                <option value="">Seçiniz</option>
+                <option value="CNC Tezgahı">CNC Tezgahı</option>
+                <option value="Pres Makinesi">Pres Makinesi</option>
+                <option value="Kaynak Makinesi">Kaynak Makinesi</option>
+                <option value="Dolum Hattı">Dolum Hattı</option>
+                <option value="Paketleme Hattı">Paketleme Hattı</option>
+                <option value="Boyama Robotu">Boyama Robotu</option>
+                <option value="Kesme Makinesi">Kesme Makinesi</option>
+                <option value="Diğer">Diğer</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="model_number">Model Numarası</label>
+            <input type="text" id="model_number" name="model_number">
+        </div>
+
+        <div class="form-group">
+            <label for="serial_number">Seri Numarası</label>
+            <input type="text" id="serial_number" name="serial_number">
+        </div>
+
+        <div class="form-group">
+            <label for="status">Çalışma Durumu</label>
+            <select id="status" name="status">
+                <option value="aktif">Aktif</option>
+                <option value="beklemede">Beklemede</option>
+                <option value="arizali">Arızalı</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="maintenance_interval_days">Bakım Aralığı (gün) *</label>
+            <input type="number" id="maintenance_interval_days" name="maintenance_interval_days" value="30" min="1" required>
+        </div>
+
+        <div class="form-group">
+            <label for="last_maintenance_date">Son Bakım Tarihi</label>
+            <input type="date" id="last_maintenance_date" name="last_maintenance_date">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Makine Ekle</button>
+            <a href="{{ url_for('factory_dashboard') }}" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

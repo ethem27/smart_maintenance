@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Maintenance{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">Smart Maintenance</h1>
+            <div class="nav-links">
+                {% if session.user_id %}
+                    <span class="user-info">Hoş geldiniz, {{ session.name }}</span>
+                    {% if session.role == 'manager' %}
+                        <a href="{{ url_for('factory_dashboard') }}" class="btn btn-secondary">Fabrika Paneli</a>
+                    {% elif session.role == 'technician' %}
+                        <a href="{{ url_for('technician_dashboard') }}" class="btn btn-secondary">Teknisyen Paneli</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="btn btn-secondary">Çıkış Yap</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Smart Maintenance System. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

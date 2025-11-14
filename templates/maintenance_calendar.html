@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Bakım Takvimi - Smart Maintenance{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div>
+                <h2>📅 Bakım Takvimi</h2>
+                <p class="factory-name">Yaklaşan Bakım Tarihleri</p>
+            </div>
+            <a href="{{ url_for('factory_dashboard') }}" class="btn btn-secondary">← Geri Dön</a>
+        </div>
+    </div>
+
+    {% if upcoming_maintenance %}
+        <div class="calendar-section">
+            {% for item in upcoming_maintenance %}
+            <div class="calendar-item {% if item.is_overdue %}overdue{% elif item.is_urgent %}urgent{% endif %}">
+                <div class="calendar-date">
+                    {% if item.next_maintenance_date %}
+                        {% set date_parts = item.next_maintenance_date.split('-') %}
+                        <div class="date-day">{{ date_parts[2] }}</div>
+                        <div class="date-month">
+                            {% set months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'] %}
+                            {{ months[date_parts[1]|int - 1] }}
+                        </div>
+                    {% else %}
+                        <div class="date-day">--</div>
+                        <div class="date-month">---</div>
+                    {% endif %}
+                </div>
+                <div class="calendar-content">
+                    <h4>{{ item.machine.name }}</h4>
+                    <p class="machine-type">{{ item.machine.type }}</p>
+                    <div class="calendar-info">
+                        <span class="info-item">
+                            <strong>Bakım Aralığı:</strong> {{ item.machine.maintenance_interval_days }} gün
+                        </span>
+                        {% if item.machine.last_maintenance_date %}
+                            <span class="info-item">
+                                <strong>Son Bakım:</strong> {{ item.machine.last_maintenance_date }}
+                            </span>
+                        {% endif %}
+                        {% if item.next_maintenance_date %}
+                            <span class="info-item days-until {% if item.days_until < 0 %}overdue-text{% elif item.days_until <= 7 %}urgent-text{% endif %}">
+                                <strong>
+                                    {% if item.days_until < 0 %}
+                                        ⚠️ {{ (-item.days_until) }} gün gecikmiş
+                                    {% elif item.days_until == 0 %}
+                                        🔴 Bugün bakım yapılmalı
+                                    {% elif item.days_until <= 7 %}
+                                        🟠 {{ item.days_until }} gün kaldı
+                                    {% else %}
+                                        🟡 {{ item.days_until }} gün kaldı
+                                    {% endif %}
+                                </strong>
+                            </span>
+                        {% else %}
+                            <span class="info-item overdue-text">
+                                <strong>⚠️ Bakım tarihi belirlenmemiş</strong>
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="calendar-actions">
+                    <a href="{{ url_for('machine_detail', machine_id=item.machine.id) }}" class="btn btn-small btn-primary">Detay</a>
+                    <a href="{{ url_for('create_maintenance_record') }}?machine_id={{ item.machine.id }}" class="btn btn-small btn-secondary">Bakım Kaydı Oluştur</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-data">
+            <p>📅 Yaklaşan bakım bulunmamaktadır.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

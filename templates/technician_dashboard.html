@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Teknisyen Paneli - Smart Maintenance{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div>
+                <h2>🔧 Teknisyen Paneli</h2>
+                <p class="factory-name">Hoş geldiniz, {{ session.name }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-sections">
+        <section class="section">
+            <div class="section-header">
+                <h3>✅ Size Atanan Kayıtlar</h3>
+            </div>
+            {% if assigned_records %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fabrika</th>
+                                <th>Makine</th>
+                                <th>Tür</th>
+                                <th>Açıklama</th>
+                                <th>Öncelik</th>
+                                <th>Durum</th>
+                                <th>Tarih</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in assigned_records %}
+                            <tr>
+                                <td>{{ record.factory_name }}</td>
+                                <td>{{ record.machine_name }}</td>
+                                <td>
+                                    <span class="type-badge type-{{ record.type }}">
+                                        {{ record.type | type_tr }}
+                                    </span>
+                                </td>
+                                <td>{{ record.description or '-' }}</td>
+                                <td>
+                                    <span class="priority-badge priority-{{ record.priority }}">
+                                        {{ record.priority | priority_tr }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ record.status }}">
+                                        {{ record.status | status_tr }}
+                                    </span>
+                                </td>
+                                <td>{{ record.reported_date }}</td>
+                                <td>
+                                    <a href="{{ url_for('technician_record_detail', record_id=record.id) }}" class="btn btn-small btn-primary">Detay</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="no-data">Henüz size atanan kayıt bulunmamaktadır.</p>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h3>⏳ Atanmamış Bekleyen Kayıtlar</h3>
+            </div>
+            {% if unassigned_records %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fabrika</th>
+                                <th>Makine</th>
+                                <th>Tür</th>
+                                <th>Açıklama</th>
+                                <th>Öncelik</th>
+                                <th>Durum</th>
+                                <th>Tarih</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in unassigned_records %}
+                            <tr>
+                                <td>{{ record.factory_name }}</td>
+                                <td>{{ record.machine_name }}</td>
+                                <td>
+                                    <span class="type-badge type-{{ record.type }}">
+                                        {{ record.type | type_tr }}
+                                    </span>
+                                </td>
+                                <td>{{ record.description or '-' }}</td>
+                                <td>
+                                    <span class="priority-badge priority-{{ record.priority }}">
+                                        {{ record.priority | priority_tr }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ record.status }}">
+                                        {{ record.status | status_tr }}
+                                    </span>
+                                </td>
+                                <td>{{ record.reported_date }}</td>
+                                <td>
+                                    <a href="{{ url_for('technician_record_detail', record_id=record.id) }}" class="btn btn-small btn-primary">Detay</a>
+                                    <form method="POST" action="{{ url_for('assign_record', record_id=record.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-small btn-secondary">Al</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="no-data">Atanmamış bekleyen kayıt bulunmamaktadır.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+

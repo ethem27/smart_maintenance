@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Makine Detayı - Smart Maintenance{% endblock %}
+
+{% block content %}
+<div class="record-detail">
+    <div class="detail-header">
+        <h2>🔧 {{ machine.name }}</h2>
+        <div class="detail-actions">
+            <a href="{{ url_for('edit_machine', machine_id=machine.id) }}" class="btn btn-primary">✏️ Düzenle</a>
+            <a href="{{ url_for('factory_dashboard') }}" class="btn btn-secondary">← Geri Dön</a>
+        </div>
+    </div>
+    
+    <div class="detail-section">
+        <h3>Makine Bilgileri</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Makine Adı:</label>
+                <span>{{ machine.name }}</span>
+            </div>
+            <div class="info-item">
+                <label>Makine Türü:</label>
+                <span>{{ machine.type }}</span>
+            </div>
+            <div class="info-item">
+                <label>Model Numarası:</label>
+                <span>{{ machine.model_number or '-' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Seri Numarası:</label>
+                <span>{{ machine.serial_number or '-' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Durum:</label>
+                <span class="status-badge status-{{ machine.status }}">{{ machine.status | status_tr }}</span>
+            </div>
+            <div class="info-item">
+                <label>Bakım Aralığı:</label>
+                <span>{{ machine.maintenance_interval_days }} gün</span>
+            </div>
+            <div class="info-item">
+                <label>Son Bakım Tarihi:</label>
+                <span>{{ machine.last_maintenance_date or 'Henüz bakım yapılmadı' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Oluşturulma Tarihi:</label>
+                <span>{{ machine.created_at }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h3>Bakım Geçmişi</h3>
+        {% if records %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tür</th>
+                            <th>Açıklama</th>
+                            <th>Öncelik</th>
+                            <th>Durum</th>
+                            <th>Teknisyen</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>
+                                <span class="type-badge type-{{ record.type }}">
+                                    {{ record.type | type_tr }}
+                                </span>
+                            </td>
+                            <td>{{ record.description or '-' }}</td>
+                            <td>
+                                <span class="priority-badge priority-{{ record.priority }}">
+                                    {{ record.priority | priority_tr }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ record.status }}">
+                                    {{ record.status | status_tr }}
+                                </span>
+                            </td>
+                            <td>{{ record.technician_name or 'Atanmadı' }}</td>
+                            <td>{{ record.reported_date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="no-data">Bu makine için henüz bakım kaydı bulunmamaktadır.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

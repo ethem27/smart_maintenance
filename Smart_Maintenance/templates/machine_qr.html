@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}QR Kod - {{ machine.name }} - Smart Maintenance{% endblock %}
+
+{% block content %}
+<div class="record-detail">
+    <div class="detail-header">
+        <h2>📱 {{ machine.name }} - QR Kod</h2>
+        <div class="detail-actions">
+            <a href="{{ url_for('machine_detail', machine_id=machine.id) }}" class="btn btn-secondary">← Geri Dön</a>
+        </div>
+    </div>
+    
+    <div class="qr-section">
+        <div class="qr-container">
+            <h3>Makine QR Kodu</h3>
+            <div class="qr-image-container">
+                <img src="{{ url_for('machine_qr_code', machine_id=machine.id) }}" alt="QR Code" class="qr-image">
+            </div>
+            <p class="qr-instruction">Bu QR kodu yazdırarak makineye yapıştırabilirsiniz. QR kod, makine bilgilerini içerir.</p>
+            
+            <div class="qr-info">
+                <h4>Makine Bilgileri:</h4>
+                <ul>
+                    <li><strong>Ad:</strong> {{ machine.name }}</li>
+                    <li><strong>Tür:</strong> {{ machine.type }}</li>
+                    <li><strong>Model:</strong> {{ machine.model_number or 'Belirtilmemiş' }}</li>
+                    <li><strong>Seri No:</strong> {{ machine.serial_number or 'Belirtilmemiş' }}</li>
+                    <li><strong>Durum:</strong> <span class="status-badge status-{{ machine.status }}">{{ machine.status | status_tr }}</span></li>
+                </ul>
+            </div>
+            
+            <div class="qr-actions">
+                <a href="{{ url_for('machine_qr_code', machine_id=machine.id) }}" download="qr-{{ machine.name }}.png" class="btn btn-primary">📥 QR Kod İndir</a>
+                <button onclick="window.print()" class="btn btn-secondary">🖨️ Yazdır</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .navbar, .detail-actions, .qr-actions, .footer {
+            display: none;
+        }
+        .qr-section {
+            page-break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol - Smart Maintenance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-box">
+            <h1 class="login-title">Kayıt Ol</h1>
+            <p class="login-subtitle">Smart Maintenance - Fabrika Bakım Takip Sistemi</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}" class="login-form">
+                <div class="form-group">
+                    <label for="role">Kullanıcı Tipi *</label>
+                    <select id="role" name="role" required onchange="toggleFactoryFields()">
+                        <option value="">Seçiniz</option>
+                        <option value="manager">Fabrika Yöneticisi</option>
+                        <option value="technician">Teknisyen</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Ad Soyad *</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Kullanıcı Adı *</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Şifre *</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+                    <small style="color: #7f8c8d; font-size: 0.85rem;">En az 6 karakter olmalıdır</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Şifre Tekrar *</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+                </div>
+
+                <!-- Fabrika Yöneticisi için alanlar -->
+                <div id="factory_fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="factory_name">Fabrika Adı *</label>
+                        <input type="text" id="factory_name" name="factory_name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="factory_address">Fabrika Adresi</label>
+                        <input type="text" id="factory_address" name="factory_address">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="factory_phone">Fabrika Telefonu</label>
+                        <input type="text" id="factory_phone" name="factory_phone">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Kayıt Ol</button>
+            </form>
+
+            <div class="login-register-link">
+                <p>Zaten hesabınız var mı? <a href="{{ url_for('login') }}">Giriş Yap</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFactoryFields() {
+            const role = document.getElementById('role').value;
+            const factoryFields = document.getElementById('factory_fields');
+            const factoryNameInput = document.getElementById('factory_name');
+            
+            if (role === 'manager') {
+                factoryFields.style.display = 'block';
+                factoryNameInput.setAttribute('required', 'required');
+            } else {
+                factoryFields.style.display = 'none';
+                factoryNameInput.removeAttribute('required');
+            }
+        }
+    </script>
+</body>
+</html>
+

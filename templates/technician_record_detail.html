@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Kayıt Detayı - Smart Maintenance{% endblock %}
+
+{% block content %}
+<div class="record-detail">
+    <h2>Kayıt Detayı</h2>
+    
+    <div class="detail-section">
+        <h3>Makine Bilgileri</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Makine Adı:</label>
+                <span>{{ record.machine_name }}</span>
+            </div>
+            <div class="info-item">
+                <label>Makine Türü:</label>
+                <span>{{ record.machine_type }}</span>
+            </div>
+            <div class="info-item">
+                <label>Model Numarası:</label>
+                <span>{{ record.model_number or '-' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Seri Numarası:</label>
+                <span>{{ record.serial_number or '-' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Makine Durumu:</label>
+                <span class="status-badge status-{{ record.machine_status }}">{{ record.machine_status | status_tr }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h3>Fabrika Bilgileri</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Fabrika Adı:</label>
+                <span>{{ record.factory_name }}</span>
+            </div>
+            <div class="info-item">
+                <label>Adres:</label>
+                <span>{{ record.factory_address or '-' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Telefon:</label>
+                <span>{{ record.factory_phone or '-' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h3>Kayıt Bilgileri</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Kayıt Türü:</label>
+                <span class="type-badge type-{{ record.type }}">{{ record.type | type_tr }}</span>
+            </div>
+            <div class="info-item">
+                <label>Öncelik:</label>
+                <span class="priority-badge priority-{{ record.priority }}">{{ record.priority | priority_tr }}</span>
+            </div>
+            <div class="info-item">
+                <label>Durum:</label>
+                <span class="status-badge status-{{ record.status }}">{{ record.status | status_tr }}</span>
+            </div>
+            <div class="info-item">
+                <label>Bildirilen Tarih:</label>
+                <span>{{ record.reported_date }}</span>
+            </div>
+            {% if record.completed_date %}
+            <div class="info-item">
+                <label>Tamamlanma Tarihi:</label>
+                <span>{{ record.completed_date }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item full-width">
+                <label>Açıklama:</label>
+                <p>{{ record.description or 'Açıklama bulunmamaktadır.' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h3>Durum Güncelle</h3>
+        <form method="POST" action="{{ url_for('technician_record_detail', record_id=record.id) }}" class="form">
+            <div class="form-group">
+                <label for="status">Yeni Durum *</label>
+                <select id="status" name="status" required>
+                    <option value="devam_ediyor" {% if record.status == 'devam_ediyor' %}selected{% endif %}>Devam Ediyor</option>
+                    <option value="tamamlandi" {% if record.status == 'tamamlandi' %}selected{% endif %}>Tamamlandı</option>
+                    <option value="beklemede" {% if record.status == 'beklemede' %}selected{% endif %}>Beklemede</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a href="{{ url_for('technician_dashboard') }}" class="btn btn-secondary">Geri Dön</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
